@@ -16,7 +16,7 @@ node bin/create.mjs kasion_notes --title "kasion notes" --domain notes.kasion.de
 `feed` กระดานโพสต์ · `rooms` ห้องแชตกลุ่ม · `people` คนออนไลน์/ใกล้ฉัน · `invites` ลิงก์ชวนเพื่อน · `admin` หน้าผู้ดูแล ·
 `wallet` กระเป๋าเงิน + เติมพร้อมเพย์ · `maps` แผนที่ — รายละเอียดใน [docs/features.md](docs/features.md) หน้าจอเขียนตาม [docs/vue.md](docs/vue.md)
 
-คำสั่งอื่น: `kasion list` · `kasion update` (ดึง core รุ่นใหม่เข้าแอป) · `kasion doctor` (ตรวจการตั้งค่า)
+คำสั่งอื่น (รันในแอป): `npm run kasion -- list` · `npm run kasion -- update` (ดึง core รุ่นใหม่เข้าแอป) · `npm run kasion -- doctor` (ตรวจการตั้งค่า)
 
 - ชื่อแอปเป็น snake_case เสมอ โฟลเดอร์ใหม่จะอยู่ข้าง ๆ `kasion_framework`
 - `--provision` สร้างฐานข้อมูล D1 และรัน migration ให้ (ทั้งในเครื่องและบน Cloudflare)
@@ -26,6 +26,8 @@ node bin/create.mjs kasion_notes --title "kasion notes" --domain notes.kasion.de
 
 ```bash
 cd ../kasion_notes
+npm install             # ครั้งแรก: ติดตั้ง wrangler ของแอป
+npm run migrate:local   # สร้างตารางในเครื่อง (จำเป็นถ้าไม่ได้ใช้ --provision)
 npm run dev        # http://localhost:8787/?as=alice  ล็อกอินจำลอง ใช้ได้เฉพาะในเครื่อง
 npm run check      # ตรวจ syntax ทุกหน้าและ worker
 npm run deploy     # ตรวจแล้ว deploy
