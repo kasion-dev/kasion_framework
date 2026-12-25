@@ -13,7 +13,7 @@ needs), start here instead of writing infrastructure again.
      `node ../kasion_framework/bin/kasion.mjs add <feature>` inside the app. Read `docs/features.md` before building any of
      those by hand.
 3. Build the feature in the new project: tables in `migrations/0002_*.sql`+, routes in `src/worker.js`, screens in `public/*.html` with Vue 3 + Vant 4 (copy `blank.html`, read `docs/vue.md`).
-4. Verify locally (below), then `npm run deploy`. Ask before `git commit` unless he already said to commit/push.
+4. Run `npm install` once in the new project, verify locally (below), then `npm run deploy`. Ask before `git commit` unless he already said to commit/push.
 5. Tell him the two things only he can do: add the domain to Firebase Authorized domains; paste secrets
    (`AGORA_APP_CERTIFICATE`, `PAY_API_KEY`) into `wrangler secret put` himself — never ask for secret values in chat.
 

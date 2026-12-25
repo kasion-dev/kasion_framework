@@ -60,7 +60,7 @@ input{font-family:inherit}
 </div></sc-if>
 </div>
 <nav aria-label="เมนูหลัก" style="display: flex; background: #fff; border-top: 1px solid var(--kd-line); padding: 6px 4px 8px; flex-shrink: 0">
-<sc-for list="{{tabs}}" as="t"><a href="{{t.href}}" aria-current="{{t.current}}" class="kd-press" style="flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; text-decoration: none; color: {{t.color}}; font-size: 11px; font-weight: 700"><svg width="24" height="24" viewBox="0 0 24 24" fill="{{t.fill}}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{t.icon}}"/></svg>{{t.label}}</a></sc-for>
+<sc-for list="{{tabs}}" as="t"><a href="{{t.href}}" aria-current="{{t.current}}" class="kd-press" style="flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; text-decoration: none; color: {{t.color}}; font-size: 11px; font-weight: 700"><svg width="24" height="24" viewBox="0 0 24 24" fill="{{t.fill}}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path sc-d="{{t.icon}}"/></svg>{{t.label}}</a></sc-for>
 </nav>
 </sc-if>
 <sc-if value="{{inThread}}">
@@ -69,7 +69,7 @@ input{font-family:inherit}
 <span style="position: relative; flex-shrink: 0">
 <sc-if value="{{cur.hasPhoto}}"><img sc-src="{{cur.photo}}" alt="" width="40" height="40" referrerpolicy="no-referrer" style="display: block; width: 40px; height: 40px; border-radius: 20px; object-fit: cover"></sc-if>
 <sc-if value="{{cur.isFriendNoPhoto}}"><span style="width: 40px; height: 40px; border-radius: 20px; background: var(--kd-accent-soft); color: var(--kd-accent-ink); font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center">{{cur.initials}}</span></sc-if>
-<sc-if value="{{cur.isDemo}}"><span style="width: 40px; height: 40px; border-radius: 20px; background: {{cur.bg}}; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{cur.fg}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{cur.icon}}"/></svg></span></sc-if>
+<sc-if value="{{cur.isDemo}}"><span style="width: 40px; height: 40px; border-radius: 20px; background: {{cur.bg}}; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{cur.fg}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path sc-d="{{cur.icon}}"/></svg></span></sc-if>
 <sc-if value="{{cur.online}}"><span class="kd-pulse" style="position: absolute; right: 0; bottom: 0; width: 11px; height: 11px; border-radius: 6px; border: 2px solid #fff; background: var(--kd-accent)"></span></sc-if>
 </span>
 <div onClick="{{toProfile}}" style="flex: 1; min-width: 0; cursor: pointer"><div style="font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{cur.name}}</div><div style="font-size: 12px; color: {{statusColor}}">{{status}}</div></div>

@@ -34,13 +34,20 @@ const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e
 for (const f of walk(dest)) {
   if (!TEXT.test(f) && !/\.(gitignore|example)$/.test(f) && path.basename(f) !== '.gitignore') continue;
   let s = fs.readFileSync(f, 'utf8'), t = s;
-  for (const k in vars) t = t.split(k).join(vars[k]);
+  // the title is free text: escape it where it lands inside a JS or JSON string
+  const esc = f.endsWith('.js') ? (v) => v.replace(/[\\']/g, '\\$&') : /\.(json|webmanifest)$/.test(f) ? (v) => JSON.stringify(v).slice(1, -1) : (v) => v;
+  for (const k in vars) t = t.split(k).join(k === '__APP_TITLE__' ? esc(vars[k]) : vars[k]);
   if (t !== s) fs.writeFileSync(f, t);
 }
 fs.copyFileSync(path.join(dest, '.dev.vars.example'), path.join(dest, '.dev.vars'));
 const fwVersion = JSON.parse(fs.readFileSync(path.join(here, '..', 'package.json'), 'utf8')).version;
 fs.writeFileSync(path.join(dest, 'src', 'core', 'VERSION'), 'kasion_framework ' + fwVersion + '\n');
 writeState(dest, { features: [] });
+// `npm run kasion` must find the framework wherever the app was created (--dir)
+const pkgPath = path.join(dest, 'package.json'), pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+const cli = path.relative(fs.realpathSync(dest), path.join(here, 'kasion.mjs'));
+pkg.scripts.kasion = 'node ' + (/\s/.test(cli) ? JSON.stringify(cli) : cli);
+fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n');
 console.log('✓ created ' + dest);
 const withArg = flag('with', '');
 const wanted = withArg === true || !withArg ? [] : (withArg === 'all' ? listFeatures().map((f) => f.name) : String(withArg).split(',').map((x) => x.trim()).filter(Boolean));
@@ -62,6 +69,7 @@ if (flag('provision')) {
 console.log(`
 Next:
   cd ${dest}
+  npm install                            # first time only: installs wrangler for this app
   ${flag('provision') ? '' : 'npx wrangler d1 create ' + name + '        # put the id into wrangler.jsonc (database_id)\n  npm run migrate:local && npm run migrate\n  '}npm run dev                            # http://localhost:8787/?as=alice  (fake sign-in, local only)
   npm run deploy                         # → https://${domain}
 Then, once per app:

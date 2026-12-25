@@ -1,9 +1,12 @@
 // End-to-end smoke test of the framework itself: create an app from template/ in a temp folder, run it locally with
-// TEST_AUTH, and exercise every core route. Run after changing template/src/core or kasion.js:  npm test   (Node 22+)
+// TEST_AUTH, and exercise every core route, then every feature. Run after any change:  npm test   (Node 22+)
+// wrangler comes from the npm cache when it is there (npx --prefer-offline). SMOKE_PORT picks the port (PORT-1 = inspector).
 import fs from 'fs'; import os from 'os'; import path from 'path'; import { spawn, spawnSync } from 'child_process';
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kasion-smoke-'));
-const PORT = 8790 + Math.floor(Math.random() * 100), B = 'http://localhost:' + PORT;
+const PORT = Number(process.env.SMOKE_PORT) || 8790 + Math.floor(Math.random() * 100), B = 'http://localhost:' + PORT;
+const npx = (...a) => ['--prefer-offline', 'wrangler', ...a];
+process.env.WRANGLER_SEND_METRICS = 'false';
 let failed = 0, passed = 0, dev = null;
 const ok = (name, cond, extra) => { if (cond) { passed++; } else { failed++; console.log('✗ ' + name + (extra ? ' → ' + JSON.stringify(extra).slice(0, 200) : '')); } };
 const call = async (method, user, p, body, headers = {}) => {
@@ -17,19 +20,34 @@ try {
   const c = spawnSync(process.execPath, [path.join(root, 'bin', 'create.mjs'), 'kasion_smoke', '--dir', tmp, '--admin', 'alice@test.local', '--no-git'], { encoding: 'utf8' });
   if (c.status !== 0) throw new Error('create failed: ' + c.stderr);
   const app = path.join(tmp, 'kasion_smoke');
+  // a new user's first steps: install before dev (both places say so), and `npm run kasion` works outside the framework folder
+  ok('create tells you to npm install before dev', /npm install[\s\S]*npm run dev/.test(c.stdout), c.stdout);
+  ok('app README says npm install before dev', /npm install[\s\S]*npm run dev/.test(fs.readFileSync(path.join(app, 'README.md'), 'utf8')));
+  const own = spawnSync('npm', ['run', 'kasion', '--', 'list'], { cwd: app, encoding: 'utf8' });
+  ok('npm run kasion works in the app', own.status === 0 && own.stdout.includes('wallet'), own.stderr);
   const cfg = path.join(app, 'wrangler.jsonc');
   fs.writeFileSync(cfg, fs.readFileSync(cfg, 'utf8').replace('REPLACE_AFTER_D1_CREATE', '00000000-0000-0000-0000-000000000000'));
   const chk = spawnSync(process.execPath, ['scripts/check.mjs'], { cwd: app, encoding: 'utf8' });
   ok('scripts/check.mjs passes', chk.status === 0, chk.stdout);
+  // a title with quotes must not break app.config.js or the manifest; each feature must also install alone
+  const names = ['safety', 'profile', 'feed', 'rooms', 'people', 'invites', 'admin', 'wallet', 'maps'];
+  ok('the feature list is complete', names.length === fs.readdirSync(path.join(root, 'features')).filter((n) => fs.existsSync(path.join(root, 'features', n, 'feature.json'))).length);
+  for (const n of names) {
+    const one = spawnSync(process.execPath, [path.join(root, 'bin', 'create.mjs'), 'kasion_' + n, '--dir', tmp, '--no-git', '--title', `Bo's "${n}" \\ app`, '--with', n], { encoding: 'utf8' });
+    const dir = path.join(tmp, 'kasion_' + n), res = spawnSync(process.execPath, ['scripts/check.mjs'], { cwd: dir, encoding: 'utf8' });
+    let title = ''; try { title = JSON.parse(fs.readFileSync(path.join(dir, 'public', 'manifest.webmanifest'), 'utf8')).name; } catch {}
+    ok(n + ' alone installs and checks', one.status === 0 && one.stdout.includes('added ' + n) && res.status === 0 && title === `Bo's "${n}" \\ app`, one.stdout + res.stdout);
+  }
   const left = spawnSync('grep', ['-rnE', '__[A-Z_]+__', '.', '--exclude-dir=.wrangler', '--exclude-dir=vendor'], { cwd: app, encoding: 'utf8' }).stdout.trim();
   ok('no template placeholders left', !left, left.split('\n').slice(0, 3));
-  const mig = spawnSync('npx', ['wrangler', 'd1', 'migrations', 'apply', 'kasion_smoke', '--local'], { cwd: app, encoding: 'utf8', env: { ...process.env, CI: '1' } });
+  const mig = spawnSync('npx', npx('d1', 'migrations', 'apply', 'kasion_smoke', '--local'), { cwd: app, encoding: 'utf8', env: { ...process.env, CI: '1' } });
   if (mig.status !== 0) throw new Error('migrations failed: ' + (mig.stderr || mig.stdout).split('\n').slice(-6).join('\n'));
   const start = async () => {
-    dev = spawn('npx', ['wrangler', 'dev', '--local', '--port', String(PORT)], { cwd: app, stdio: 'ignore' });
+    dev = spawn('npx', npx('dev', '--local', '--port', String(PORT), '--inspector-port', String(PORT - 1)), { cwd: app, stdio: ['ignore', 'pipe', 'pipe'] });
+    let log = ''; for (const out of [dev.stdout, dev.stderr]) out.on('data', (d) => { log = (log + d).slice(-1500); });
     let up = false;
     for (let i = 0; i < 60 && !up; i++) { await new Promise((r) => setTimeout(r, 1000)); try { up = (await fetch(B + '/icon.svg')).ok; } catch {} }
-    if (!up) throw new Error('dev server did not start');
+    if (!up) throw new Error('dev server did not start:\n' + log);
   };
   const stop = async () => { try { dev.kill('SIGTERM'); } catch {} for (let i = 0; i < 20; i++) { await new Promise((r) => setTimeout(r, 500)); try { await fetch(B + '/icon.svg'); } catch { return; } } };
   await start();
@@ -83,7 +101,6 @@ try {
   // ---- part 2: install every feature with the CLI into the same app, migrate, and test each one ----
   await stop();
   const kasion = (...a) => spawnSync(process.execPath, [path.join(root, 'bin', 'kasion.mjs'), ...a], { cwd: app, encoding: 'utf8' });
-  const names = ['safety', 'profile', 'feed', 'rooms', 'people', 'invites', 'admin', 'wallet', 'maps'];
   const add = kasion('add', ...names); ok('kasion add (all features)', add.status === 0 && names.every((n) => add.stdout.includes('added ' + n)), add.stdout + add.stderr);
   ok('kasion add twice is a no-op', kasion('add', 'feed').stdout.includes('already installed'));
   ok('kasion add unknown → error', kasion('add', 'nope').status === 1);
@@ -92,7 +109,7 @@ try {
   const doc = kasion('doctor'); ok('kasion doctor', doc.status === 0, doc.stdout);
   const chk2 = spawnSync(process.execPath, ['scripts/check.mjs'], { cwd: app, encoding: 'utf8' }); ok('check passes with all features', chk2.status === 0, chk2.stdout);
   const left2 = spawnSync('grep', ['-rnE', '__[A-Z_]+__', '.', '--exclude-dir=.wrangler', '--exclude-dir=vendor'], { cwd: app, encoding: 'utf8' }).stdout.trim(); ok('no placeholders after add', !left2, left2.split('\n').slice(0, 3));
-  const mig2 = spawnSync('npx', ['wrangler', 'd1', 'migrations', 'apply', 'kasion_smoke', '--local'], { cwd: app, encoding: 'utf8', env: { ...process.env, CI: '1' } });
+  const mig2 = spawnSync('npx', npx('d1', 'migrations', 'apply', 'kasion_smoke', '--local'), { cwd: app, encoding: 'utf8', env: { ...process.env, CI: '1' } });
   if (mig2.status !== 0) throw new Error('feature migrations failed: ' + (mig2.stderr || mig2.stdout).split('\n').slice(-6).join('\n'));
   await start();
   // invites + profile (onMe hooks)
@@ -158,6 +175,15 @@ try {
   ok('top-up out of range → 400', (await call('POST', 'bob', '/api/wallet/topup', { amount: 1 })).status === 400);
   r = await call('POST', 'bob', '/api/wallet/topup', { amount: 100 }); ok('top-up without PAY_API_KEY fails cleanly', r.status >= 400 && r.status !== 500 || r.status === 503, r);
   for (const p of ['/feed', '/rooms', '/room', '/people', '/profile', '/user', '/admin', '/wallet', '/maps.js', '/vendor/qrcode.js']) ok('GET ' + p, (await fetch(B + p)).status === 200);
+  // every screen and every local file it loads is served; no raw {{hole}} where the browser reads it before the runtime
+  const pub = path.join(app, 'public');
+  for (const f of fs.readdirSync(pub).filter((n) => n.endsWith('.html'))) {
+    const html = fs.readFileSync(path.join(pub, f), 'utf8');
+    const raw = html.match(/\s(?:src|d)="\{\{[^"]*"/g);
+    ok(f + ' has no raw {{hole}} in src / d (use sc-src / sc-d)', !raw, raw);
+    const assets = [...html.matchAll(/<(?:script|link)\b[^>]*?\s(?:src|href)="(\/[^"{}]*)"/g)].map((m) => m[1]);
+    for (const a of ['/' + f.replace(/(^index)?\.html$/, ''), ...assets]) ok(f + ': GET ' + a, (await fetch(B + a)).status === 200);
+  }
   console.log(failed ? `✗ ${failed} failed, ${passed} passed` : `✓ ${passed} checks passed`);
   done(failed ? 1 : 0);
 } catch (e) { console.error('✗ smoke test aborted: ' + e.message + '\n' + String(e.stack).split('\n').slice(1, 3).join('\n')); done(1); }

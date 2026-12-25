@@ -73,4 +73,4 @@ Reference: kasion_delivery `export default` in `src/worker.js`.
 
 ## Maps
 
-Not in the core. kasion_delivery `public/maps.js` (Leaflet + OSM + OSRM, region switch) can be copied when needed.
+Not in the core. `npm run kasion -- add maps` copies `public/maps.js` (Leaflet + OSM + OSRM); add `<script src="/maps.js"></script>` to the page and use `window.kmap`.

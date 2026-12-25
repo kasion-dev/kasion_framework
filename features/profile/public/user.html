@@ -28,9 +28,9 @@
         <button v-if="!self" class="rb" style="right: 12px" aria-label="ตัวเลือกเพิ่มเติม" @click.stop="route.menu = 'main'"><van-icon name="ellipsis" size="20"></van-icon></button>
       </div>
       <div style="padding: 18px 18px 100px; background: #fff; flex: 1">
-        <div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 26px; font-weight: 800">{{ p.name }}</span><span v-if="p.online" aria-label="ออนไลน์" style="width: 10px; height: 10px; border-radius: 5px; background: #2FB86A"></span></div>
+        <div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 26px; font-weight: 800; min-width: 0; overflow-wrap: anywhere">{{ p.name }}</span><span v-if="p.online" aria-label="ออนไลน์" style="width: 10px; height: 10px; border-radius: 5px; background: #2FB86A"></span></div>
         <div v-if="p.city" style="display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 15px; color: var(--kd-mute)"><van-icon name="location-o"></van-icon>{{ p.city }}</div>
-        <template v-if="p.bio"><div style="font-size: 13px; font-weight: 800; color: var(--kd-mute); margin: 18px 0 6px">เกี่ยวกับฉัน</div><div style="font-size: 15px; line-height: 1.6; white-space: pre-wrap">{{ p.bio }}</div></template>
+        <template v-if="p.bio"><div style="font-size: 13px; font-weight: 800; color: var(--kd-mute); margin: 18px 0 6px">เกี่ยวกับฉัน</div><div style="font-size: 15px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere">{{ p.bio }}</div></template>
       </div>
     </main>
     <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 16px 18px; background: linear-gradient(180deg, rgba(255,255,255,0), #fff 40%)">

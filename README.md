@@ -64,11 +64,11 @@ npm run deploy     # ตรวจแล้ว deploy
 ## ดูแล framework
 
 ```bash
-npm test    # สร้างแอปทดสอบในโฟลเดอร์ชั่วคราว รันในเครื่อง ติดตั้งทุกโมดูลผ่าน CLI แล้วตรวจทุก route (121 ข้อ)
+npm test    # สร้างแอปทดสอบในโฟลเดอร์ชั่วคราว รันในเครื่อง ติดตั้งโมดูลทีละตัวและครบทุกตัวผ่าน CLI แล้วตรวจ syntax, ทุก route และทุกหน้า (ราว 15 วินาที ใช้ wrangler จาก npm cache; เครื่องที่ยังไม่มีจะดาวน์โหลดครั้งแรก)
 ```
 
 แก้ `template/src/core/` หรือ `template/public/kasion.js` แล้วต้องรัน `npm test` ทุกครั้ง
-แอปที่สร้างไปแล้วอัปเดต core ได้โดยคัดลอก `template/src/core/` และ `template/public/kasion.js` ไปทับ (ดูเลขรุ่นใน `src/core/VERSION`)
+แอปที่สร้างไปแล้วอัปเดต core ได้ด้วย `npm run kasion -- update` (ไม่แตะหน้าจอและ migration ของแอป; ดูเลขรุ่นใน `src/core/VERSION`)
 
 ## License
 

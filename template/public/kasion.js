@@ -718,7 +718,8 @@
       } else el.setAttribute(a.name, interp(a.value, scope));
     }
     // sc-src="{{url}}" → src, so the browser never requests the raw "{{url}}" while it scans the template.
-    if (el.hasAttribute('sc-src')) { const v = el.getAttribute('sc-src'); el.removeAttribute('sc-src'); if (v) el.setAttribute('src', v); }
+    // sc-d="{{path}}" → d, for the same reason: an SVG <path> logs a console error when it parses the raw hole.
+    for (const [from, to] of [['sc-src', 'src'], ['sc-d', 'd']]) if (el.hasAttribute(from)) { const v = el.getAttribute(from); el.removeAttribute(from); if (v) el.setAttribute(to, v); }
     node.childNodes.forEach(c => render(c, scope, el));
     out.appendChild(el);
   }
