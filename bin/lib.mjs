@@ -1,6 +1,6 @@
 // Shared helpers for the kasion CLI.
-import fs from 'fs'; import path from 'path';
-export const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
+export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const featuresDir = path.join(root, 'features');
 export const listFeatures = () => fs.readdirSync(featuresDir).filter((n) => fs.existsSync(path.join(featuresDir, n, 'feature.json'))).map((n) => JSON.parse(fs.readFileSync(path.join(featuresDir, n, 'feature.json'), 'utf8')));
 export const version = () => JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version;
@@ -47,9 +47,11 @@ export function addFeature(app, name, vars = {}) {
   const cp = path.join(app, 'public', 'app.config.js');
   if (fs.existsSync(cp)) {
     let c = fs.readFileSync(cp, 'utf8');
-    const tabCount = (c.match(/^\s*\['[a-z_]+', /gm) || []).length;
-    if (f.tab && tabCount >= 5) out.push('  tab not added (5 tabs already): link to ' + f.tab[2] + ' from a page, or edit tabs in public/app.config.js');
-    else if (f.tab && c.includes('// kasion:tabs')) c = c.replace('// kasion:tabs', JSON.stringify(f.tab).replace(/","/g, "', '").replace(/^\["/, "['").replace(/"\]$/, "']") + ',\n    // kasion:tabs');
+    const line = (t) => JSON.stringify(t).replace(/","/g, "', '").replace(/^\["/, "['").replace(/"\]$/, "']") + ',\n    ';
+    const tabCount = (c.split('more: [')[0].match(/^\s*\['[a-z_]+', /gm) || []).length;
+    if (f.tab && tabCount >= 5 && c.includes('// kasion:more')) { c = c.replace('// kasion:more', line(f.tab.slice(0, 3)) + '// kasion:more'); out.push('  5 tabs already: ' + f.tab[2] + ' is linked from the settings page'); }
+    else if (f.tab && tabCount >= 5) out.push('  tab not added (5 tabs already): link to ' + f.tab[2] + ' from a page, or edit tabs in public/app.config.js');
+    else if (f.tab && c.includes('// kasion:tabs')) c = c.replace('// kasion:tabs', line(f.tab) + '// kasion:tabs');
     if (f.config && c.includes('// kasion:config')) c = c.replace('// kasion:config', f.config + '\n  // kasion:config');
     if (c.includes('features: [')) c = c.replace(/features: \[([^\]]*)\]/, (m, inner) => 'features: [' + (inner.trim() ? inner.trim() + ', ' : '') + "'" + name + "']");
     fs.writeFileSync(cp, c);

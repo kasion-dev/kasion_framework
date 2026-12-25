@@ -4,9 +4,9 @@
 //                                  [--admin you@gmail.com] [--dir /path/to/parent] [--provision] [--no-git]
 //                                  [--with profile,safety,feed,rooms,people,invites,admin,wallet,maps | --with all]
 // --provision also creates the D1 database, applies migrations (local + remote) and builds the icons.
-import fs from 'fs'; import path from 'path'; import { spawnSync } from 'child_process';
+import fs from 'fs'; import path from 'path'; import { spawnSync } from 'child_process'; import { fileURLToPath } from 'url';
 import { addFeature, writeState, listFeatures } from './lib.mjs';
-const here = path.dirname(new URL(import.meta.url).pathname);
+const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const flag = (n, d = null) => { const i = args.indexOf('--' + n); return i >= 0 ? (args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : true) : d; };
 const name = args[0]; // the app name comes first

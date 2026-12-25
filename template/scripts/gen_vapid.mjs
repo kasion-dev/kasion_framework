@@ -1,8 +1,8 @@
 // Create the Web Push key pair. The public key goes into wrangler.jsonc (VAPID_PUBLIC); the private key is piped
 // straight into `wrangler secret put VAPID_PRIVATE` and never printed or written to disk.
 // Run once per app: npm run push:keys   (needs Node 22 on PATH for wrangler)
-import crypto from 'crypto'; import fs from 'fs'; import path from 'path'; import { spawnSync } from 'child_process';
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+import crypto from 'crypto'; import fs from 'fs'; import path from 'path'; import { spawnSync } from 'child_process'; import { fileURLToPath } from 'url';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const cfgPath = path.join(root, 'wrangler.jsonc');
 let cfg = fs.readFileSync(cfgPath, 'utf8');
 if (/"VAPID_PUBLIC":\s*"[^"]+"/.test(cfg) && !process.argv.includes('--force')) { console.log('VAPID_PUBLIC is already set. Use --force to replace it (every device must then re-subscribe).'); process.exit(0); }

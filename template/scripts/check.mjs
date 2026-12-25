@@ -1,6 +1,6 @@
 // Syntax check for everything the browser and the Worker will run. Run before every deploy: npm run check
-import fs from 'fs'; import path from 'path'; import vm from 'vm'; import { execFileSync } from 'child_process'; import os from 'os';
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+import fs from 'fs'; import path from 'path'; import vm from 'vm'; import { execFileSync } from 'child_process'; import os from 'os'; import { fileURLToPath } from 'url';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 let bad = 0, n = 0;
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
 for (const f of walk(path.join(root, 'public'))) {

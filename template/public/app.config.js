@@ -10,6 +10,10 @@ window.KASION = {
     // kasion:tabs (tabs of features added by `kasion add` go above this line — keep it to 5 tabs or fewer)
     ['settings', 'ตั้งค่า', '/settings', 'M12 3l2 3 3.5.5-1 3.4 2 2.9-3 1.8-.5 3.5-3-1.1-3 1.1-.5-3.5-3-1.8 2-2.9-1-3.4L10 6zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'],
   ],
+  // Pages without a tab, linked from the settings page: [id, label, href]
+  more: [
+    // kasion:more (features added by `kasion add` once there are 5 tabs go above this line)
+  ],
   chat: true,   // per-user realtime socket, unread badge on links to /chat, message banners
   calls: true,  // incoming-call watcher on every page
   // Features installed with `kasion add` (pages can check KASION.features.includes('safety')).

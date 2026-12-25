@@ -19,6 +19,9 @@
         <k-avatar :src="user.photo" :name="user.name" :size="56"></k-avatar>
         <div style="min-width: 0"><div style="font-weight: 800; font-size: 17px">{{ user.name }}</div><div style="font-size: 13px; color: var(--kd-mute)">{{ user.email }}</div></div>
       </div>
+      <van-cell-group v-if="more.length" inset style="margin: 0 0 14px">
+        <van-cell v-for="[id, label, href] in more" :key="id" :title="label" is-link :url="href"></van-cell>
+      </van-cell-group>
       <van-cell-group inset style="margin: 0">
         <van-cell title="การแจ้งเตือน" :label="pushHint" :value="pushLabel" is-link @click="enablePush"></van-cell>
         <van-cell title="เสียงเอฟเฟกต์" center><template #right-icon><van-switch :model-value="sound" @update:model-value="setSound" size="22"></van-switch></template></van-cell>
@@ -35,7 +38,7 @@ K.page({
     const ps = ref(pushSetup.state()), sound = ref(sfx.on()), stats = ref(null);
     if (me.admin) K.onLoad(async () => { stats.value = await api('/api/admin/stats'); });
     return {
-      sound, stats,
+      sound, stats, more: KASION.more || [],
       pushLabel: computed(() => ({ granted: 'เปิดอยู่', denied: 'ถูกปิดไว้', unsupported: 'ไม่รองรับ' })[ps.value] || 'แตะเพื่อเปิด'),
       pushHint: computed(() => ps.value === 'unsupported' ? 'บน iPhone ต้องติดตั้งแอปที่หน้าโฮมก่อน' : ps.value === 'denied' ? 'เปิดสิทธิ์แจ้งเตือนในการตั้งค่าเบราว์เซอร์' : 'รับแจ้งเตือนข้อความใหม่ แม้ปิดแอปอยู่'),
       enablePush: async () => { const r = await pushSetup.enable(); ps.value = pushSetup.state(); K.toast(r === 'granted' ? 'เปิดการแจ้งเตือนแล้ว' : r === 'unsupported' ? 'อุปกรณ์นี้ยังไม่รองรับ' : r === 'denied' ? 'การแจ้งเตือนถูกปิดไว้ในเบราว์เซอร์' : 'เปิดการแจ้งเตือนไม่สำเร็จ'); },

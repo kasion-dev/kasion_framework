@@ -1,9 +1,9 @@
 // End-to-end smoke test of the framework itself: create an app from template/ in a temp folder, run it locally with
 // TEST_AUTH, and exercise every core route, then every feature. Run after any change:  npm test   (Node 22+)
 // wrangler comes from the npm cache when it is there (npx --prefer-offline). SMOKE_PORT picks the port (PORT-1 = inspector).
-import fs from 'fs'; import os from 'os'; import path from 'path'; import { spawn, spawnSync } from 'child_process';
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kasion-smoke-'));
+import fs from 'fs'; import os from 'os'; import path from 'path'; import { spawn, spawnSync } from 'child_process'; import { fileURLToPath } from 'url';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kasion smoke-'));
 const PORT = Number(process.env.SMOKE_PORT) || 8790 + Math.floor(Math.random() * 100), B = 'http://localhost:' + PORT;
 const npx = (...a) => ['--prefer-offline', 'wrangler', ...a];
 process.env.WRANGLER_SEND_METRICS = 'false';
@@ -102,6 +102,11 @@ try {
   await stop();
   const kasion = (...a) => spawnSync(process.execPath, [path.join(root, 'bin', 'kasion.mjs'), ...a], { cwd: app, encoding: 'utf8' });
   const add = kasion('add', ...names); ok('kasion add (all features)', add.status === 0 && names.every((n) => add.stdout.includes('added ' + n)), add.stdout + add.stderr);
+  // every feature page is reachable: a tab, or a link on the settings page once there are 5 tabs
+  const conf = {}; new Function('window', fs.readFileSync(path.join(app, 'public', 'app.config.js'), 'utf8'))(conf);
+  const paged = names.map((n) => JSON.parse(fs.readFileSync(path.join(root, 'features', n, 'feature.json'), 'utf8')).tab).filter(Boolean).map((t) => t[2]);
+  const linked = [...conf.KASION.tabs, ...conf.KASION.more].map((t) => t[2]);
+  ok('every feature with a tab is linked, 5 tabs at most', conf.KASION.tabs.length <= 5 && paged.every((p) => linked.includes(p)), linked);
   ok('kasion add twice is a no-op', kasion('add', 'feed').stdout.includes('already installed'));
   ok('kasion add unknown → error', kasion('add', 'nope').status === 1);
   ok('kasion list marks installed', /✓ feed/.test(kasion('list').stdout));

@@ -54,7 +54,7 @@ Rules that save time:
 ## Components
 
 - `<k-page title tab back loading pad>` — shell: nav bar, scroll area, bottom tabs. Slots: `#right`, `#header`, `#footer`.
-  `back` = true or a fallback URL. `tab` = id from `KASION.tabs`. Omit `title` for no bar.
+  `back` = true or a fallback URL. `tab` = id from `KASION.tabs`. Omit `title` for no bar. Features added after the fifth tab go into `KASION.more` and are linked from the settings page.
 - `<k-tabbar active="home">`, `<k-avatar :src :name :size online>`, `<k-empty title text>`.
 - All Vant components are registered: https://vant-ui.github.io/vant/#/en-US (v4). Colours follow `KASION.theme.accent`.
 - CSS helpers: `.k-card`, `.k-pad`, `.k-center`, `.k-scroll`, `.k-new` (enter animation). Variables: `--kd-accent`, `--kd-ink`, `--kd-mute`, `--kd-line`, `--kd-bg`.
